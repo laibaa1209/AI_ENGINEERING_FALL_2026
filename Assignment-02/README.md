@@ -6,8 +6,6 @@
 
 **Laiba Bint-e-Zia** &nbsp;·&nbsp; **Roll No. 23K-0006**
 
-[▶ Ollama Cloud demo](https://www.loom.com/share/05f5e9fd3e5f41bb93f7e1daf89b311c) &nbsp;|&nbsp; [▶ OpenRouter demo](https://www.loom.com/share/51095e49cdc34425a637beb42512df8e)
-
 </div>
 
 ---
