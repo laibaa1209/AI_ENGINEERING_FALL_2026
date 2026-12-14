@@ -243,22 +243,6 @@ Raw data: [`sample_results/openrouter_seed1.json`](sample_results/openrouter_see
 
 ---
 
-## 🏗️ System design
-
-```mermaid
-flowchart LR
-  UI["Browser UI<br/>Three.js cubes + stats"] <-->|WebSocket / REST| API[FastAPI server]
-  API --> RUN[Race runner]
-  RUN --> ENG["Cube engine<br/>+ BFS solver"]
-  RUN --> AD[Model adapters]
-  AD --> MOCK[MOCK]
-  AD --> OLL[Ollama Cloud]
-  AD --> OR["OpenRouter<br/>Decisions API + Chat"]
-  OR --> SAFE["BudgetGuard + persistent cache<br/>+ request log"]
-  RUN --> RES[("results.jsonl")]
-  RES --> STATS[Stats dashboard]
-```
-
 | Layer | Where it lives | What it does |
 |---|---|---|
 | UI | `web/` | Pixel-art interface with four live 3D cubes. Each move is animated as a real layer turn, alongside timers, move counters, a live sticker count and medals. |
@@ -287,61 +271,6 @@ The OpenRouter key is paid and has a fixed limit, so the protection is enforced 
 | **Request logging** | Each request is logged before it is sent (model, request hash, budget counters) and after it returns (latency, tokens, cost), both to the terminal and to `data/requests.log`. The API key is never logged. |
 | **Live switch** | OpenRouter is only called when `LIVE_OPENROUTER=true`. Development and rehearsals use MOCK and Ollama. |
 | **Secrets** | Keys are kept only in `.env`, which git ignores, and never appear in frontend code. |
-
----
-
-## 🔧 Configuration
-
-Copy `.env.example` to `.env` and fill it in. Never commit `.env`.
-
-| Variable | Purpose | Default |
-|---|---|---|
-| `OPENROUTER_API_KEY` | OpenRouter key, used only by the backend | empty |
-| `LIVE_OPENROUTER` | Must be exactly `true` before any real OpenRouter call is allowed | `false` |
-| `OLLAMA_URL` | Ollama server address | `https://ollama.com` |
-| `OLLAMA_API_KEY` | Ollama Cloud key | empty |
-| `STUDENT_NAME` | Name shown in the badge at the bottom of every page | `Laiba Bint-e-Zia` |
-| `ROLL_NO` | Roll number shown in the same badge | `23K-0006` |
-| `DATA_DIR` | Folder for counters, cache, logs and results | `data` |
-| `MOCK_DELAY` | Range of MOCK "thinking" time, in seconds | `0.5,1.5` |
-
-The model lists, budget caps, limits and reasoning settings are set in `config.py`.
-
----
-
-## 🗂️ Repository layout
-
-```
-.
-├── server.py          FastAPI app and WebSocket events
-├── runner.py          race runner
-├── lineup.py          contestants for each mode
-├── stats.py           aggregation and the five answers
-├── results.py         results log
-├── config.py          settings, models and caps
-├── logging_setup.py   request logging
-├── engine/
-│   ├── cube.py        cube engine
-│   └── optimal.py     BFS solver
-├── models/
-│   ├── base.py        shared prompt, validation and MoveResult
-│   ├── openrouter.py  Decisions and chat adapters
-│   ├── ollama.py
-│   ├── mock.py
-│   ├── budget.py      BudgetGuard
-│   ├── cache.py       persistent cache
-│   └── storage.py
-├── web/               index.html, app.js, stats.html, stats.js, style.css
-├── scripts/           mock_dry_run.py, ollama_smoke.py
-├── sample_results/    saved results from both experiments
-├── docs/screenshots/  screenshots used in this README
-├── tests/             automated tests
-├── requirements.txt
-└── .env.example
-```
-
-At run time, `data/` (ignored by git) holds `budget.json`, `cache.json`, `results.jsonl` and
-`requests.log`.
 
 ---
 
