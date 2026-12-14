@@ -10,7 +10,7 @@
 
 ---
 
-> **The short version.** Every model sees the same 3×3 cube, scrambled exactly 3 moves away from
+> Every model sees the same 3×3 cube, scrambled exactly 3 moves away from
 > solved, and has to answer with a single move each turn. The race measures two things: **speed**
 > (how long each decision takes) and **quality** (solve rate, move count, optimality gap and sticker
 > progress). Every paid request is counted against a hard budget that the backend enforces.
