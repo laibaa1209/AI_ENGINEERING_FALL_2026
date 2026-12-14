@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rubik's Cube Race</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {"imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }}
+  </script>
+</head>
+<body>
+  <div id="overlay" class="overlay" aria-label="Student identity"></div>
+  <header class="top">
+    <div class="titlebar">
+      <div>
+        <h1>Cube Race<span class="dot">.</span></h1>
+        <p class="subtitle">Decision models vs. frontier LLMs, one move at a time on the same scrambled cube.</p>
+      </div>
+      <a href="stats.html" class="link">Results &amp; stats &rarr;</a>
+    </div>
+    <div class="controls">
+      <label>Mode
+        <select id="mode">
+          <option value="mock">Mock (offline)</option>
+          <option value="ollama">Ollama Cloud</option>
+          <option value="openrouter">OpenRouter (paid)</option>
+        </select>
+      </label>
+      <label>Seed <input id="seed" type="number" value="1" min="0" step="1"></label>
+      <label>Animation speed
+        <select id="speed">
+          <option value="1">1&times;</option>
+          <option value="2.5">2.5&times;</option>
+          <option value="5">5&times;</option>
+        </select>
+      </label>
+      <label class="check"><input id="concurrent" type="checkbox" checked> Run models in parallel</label>
+      <span class="spacer"></span>
+      <button id="reset" title="Put the cubes back to the scramble">Reset</button>
+      <button id="run" class="go">Start race</button>
+    </div>
+  </header>
+  <div id="countdown" class="countdown" hidden></div>
+  <main id="grid" class="grid"></main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

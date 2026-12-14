@@ -1,0 +1,30 @@
+# ---- Secrets: never commit ----
+.env
+.env.*
+!.env.example
+
+# ---- Runtime data (budget counters, cache, results, logs) ----
+data/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.pytest_cache/
+venv/
+.venv/
+env/
+*.egg-info/
+
+# ---- Logs and temp files ----
+*.log
+*.tmp
+
+# ---- Local screenshots / recordings ----
+/screenshots/
+
+# ---- Editor / OS ----
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db

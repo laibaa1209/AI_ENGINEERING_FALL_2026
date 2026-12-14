@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cube Race · Results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div id="overlay" class="overlay" aria-label="Student identity"></div>
+  <header class="top">
+    <div class="titlebar">
+      <div>
+        <h1>Results<span class="dot">.</span></h1>
+        <p class="subtitle">Every recorded run, aggregated per model.</p>
+      </div>
+      <a href="index.html" class="link">&larr; Back to the race</a>
+    </div>
+    <div class="controls">
+      <label>Mode
+        <select id="mode">
+          <option value="">All modes</option>
+          <option value="mock">Mock (offline)</option>
+          <option value="ollama">Ollama Cloud</option>
+          <option value="openrouter">OpenRouter (paid)</option>
+        </select>
+      </label>
+      <p class="muted">Latency counts live API calls only; cache hits and mock runs are left out.</p>
+    </div>
+  </header>
+  <div class="tablewrap"><table id="table"></table></div>
+  <div class="charts">
+    <div class="chartbox"><canvas id="latency"></canvas></div>
+    <div class="chartbox"><canvas id="moves"></canvas></div>
+  </div>
+  <h2>The five questions, answered</h2>
+  <dl class="answers" id="answers"></dl>
+  <script src="stats.js"></script>
+</body>
+</html>
