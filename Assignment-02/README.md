@@ -32,7 +32,7 @@
 </tr>
 </table>
 
-<sub>The race screenshots come from MOCK mode, which uses offline players and makes no API calls. The stats screenshot comes from the files in <code>sample_results/</code>.</sub>
+<sub>The race screenshots come from MOCK mode, which uses offline players and makes no API calls. The stats screenshot comes from the files in <code>sample_results/</code>.</sub> since i ran out of credits on first go, i wasnt able to record a demo or screenshot, but only a stats file saved
 
 ## 📑 Table of contents
 
