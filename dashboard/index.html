@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Wandering Kettle · Knowledge Assistant</title>
+<style>
+  :root {
+    --navy: #1f3a5f; --blue: #2e6bd8; --ink: #1d2433; --muted: #6b7486; --line: #e3e7ee;
+    --bg: #f4f6fa; --card: #fff; --green: #1f8f5f; --amber: #b7791f; --purple: #6b4fbb; --red: #c0392b;
+    --mono: Consolas, "Cascadia Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 14px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+         display: grid; grid-template-rows: auto auto 1fr auto; }
+  header { display: flex; align-items: center; gap: 14px; padding: 10px 18px; background: var(--navy); color: #fff; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+  header h1 small { display: block; font-size: 11.5px; font-weight: 400; opacity: .75; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-left: 10px; }
+  .chip { font-size: 11.5px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+          padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .chip b { font-weight: 600; }
+  #mode { margin-left: auto; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; white-space: nowrap; }
+  #mode.live { background: #2ea36d; }
+  #mode.replay { background: #d68a1c; }
+  nav { display: flex; gap: 4px; padding: 8px 18px 0; background: #fff; border-bottom: 1px solid var(--line); }
+  nav button { border: 0; background: none; padding: 9px 14px 10px; font: inherit; color: var(--muted);
+               border-bottom: 3px solid transparent; cursor: pointer; }
+  nav button b { color: var(--ink); margin-right: 4px; }
+  nav button.on { color: var(--navy); border-bottom-color: var(--blue); font-weight: 600; }
+  main { display: grid; grid-template-columns: 400px 1fr; min-height: 0; }
+  #chat { display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; min-height: 0; }
+  #msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 92%; padding: 9px 12px; border-radius: 12px; white-space: pre-wrap; word-wrap: break-word; }
+  .msg.user { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.bot { align-self: flex-start; background: #eef1f6; border-bottom-left-radius: 4px; }
+  .msg .tag { display: block; font-size: 10.5px; opacity: .75; margin-bottom: 2px; text-transform: uppercase; letter-spacing: .4px; }
+  form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); align-items: center; }
+  form input[type=text] { flex: 1; padding: 10px 12px; border: 1px solid #cdd4df; border-radius: 8px; font: inherit; }
+  form button { padding: 10px 16px; border: 0; border-radius: 8px; background: var(--blue); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  form label { font-size: 12px; color: var(--muted); display: none; }
+  body[data-part=C] form label { display: inline; }
+  #panel { overflow-y: auto; padding: 16px 20px; min-height: 0; position: relative; }
+  .pane { display: none; }
+  body[data-part=A] #pA, body[data-part=B] #pB, body[data-part=C] #pC, body[data-part=D] #pD, body[data-part=T] #pT { display: block; }
+  h2 { font-size: 15px; margin: 0 0 10px; color: var(--navy); }
+  .flow { display: flex; gap: 6px; align-items: stretch; margin-bottom: 14px; flex-wrap: wrap; }
+  .flow div { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; }
+  .flow div b { color: var(--blue); }
+  .flow i { align-self: center; color: var(--muted); font-style: normal; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr 0.8fr; gap: 12px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .box h3 { font-size: 13px; margin: 0 0 8px; }
+  .box h3 small { font-weight: 400; color: var(--muted); }
+  .hit { border-top: 1px solid var(--line); padding: 7px 0; }
+  .hit:first-of-type { border-top: 0; }
+  .hit .row { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+  .hit .id { font-family: var(--mono); font-size: 12px; font-weight: 600; }
+  .bar { height: 5px; background: #e8ecf3; border-radius: 3px; margin: 4px 0; }
+  .bar span { display: block; height: 100%; background: var(--green); border-radius: 3px; }
+  .hit p { margin: 0; font-size: 12px; color: #4a5263; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .lanes { display: grid; grid-template-columns: 1fr 1fr; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+  .lanes div:last-child { text-align: right; }
+  .wire { display: flex; flex-direction: column; gap: 8px; }
+  .w { max-width: 78%; border-radius: 10px; padding: 8px 10px; border: 1px solid var(--line); background: #fff; }
+  .w.send { align-self: flex-start; border-left: 4px solid var(--blue); }
+  .w.recv { align-self: flex-end; border-right: 4px solid var(--green); }
+  .w .head { font-size: 12px; font-weight: 600; }
+  .w .note { font-size: 12px; color: var(--muted); margin: 2px 0 4px; }
+  pre { margin: 0; font: 11.5px/1.4 var(--mono); white-space: pre-wrap; word-break: break-word; background: #f6f8fb; padding: 6px 8px; border-radius: 6px; max-height: 260px; overflow: auto; }
+  .status { align-self: center; font-size: 12px; color: var(--muted); background: #eef1f6; padding: 3px 10px; border-radius: 999px; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
+  .step { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; opacity: .45; transition: .3s; }
+  .step.on { opacity: 1; border-color: var(--blue); box-shadow: 0 0 0 2px rgba(46,107,216,.12); }
+  .step b { display: block; font-size: 12px; color: var(--blue); }
+  .step span { font-size: 12.5px; display: block; word-break: break-word; max-height: 64px; overflow: hidden; }
+  .src { display: inline-block; font: 11.5px var(--mono); background: #e9f5ee; color: var(--green); padding: 2px 7px; border-radius: 5px; margin: 0 4px 4px 0; }
+  .answer { background: #fffdf3; border: 1px solid #efe2b2; border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; }
+  .meter { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .meter div { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; }
+  .meter b { font-size: 15px; color: var(--navy); }
+  .iter { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .iter > h4 { margin: 0 0 6px; font-size: 13px; color: var(--navy); }
+  .ln { display: grid; grid-template-columns: 88px 1fr; gap: 8px; font-size: 12.5px; padding: 2px 0; }
+  .ln > b { font-size: 11px; text-transform: uppercase; letter-spacing: .4px; padding-top: 1px; }
+  .ln.reason > b { color: var(--purple); } .ln.reason span { color: #4a4361; font-style: italic; }
+  .ln.act > b { color: var(--blue); } .ln.act span { font-family: var(--mono); font-size: 12px; }
+  .ln.obs > b { color: var(--green); } .ln.obs span { font-family: var(--mono); font-size: 11.5px; white-space: pre-wrap; }
+  .ln.note > b { color: var(--amber); } .ln.note span { color: #7a5a1a; font-size: 12px; }
+  .ln.dec > b { color: var(--red); } .ln.dec span { font-weight: 600; }
+  .final b.ok { color: var(--green); } .final b.miss { color: var(--red); }
+  #pT .term { background: #111827; color: #d1d5db; border-radius: 10px; padding: 12px 14px; font: 12.5px/1.6 var(--mono); }
+  #pT .pass { color: #34d399; } #pT .fail { color: #f87171; }
+  #working { display: none; position: sticky; top: 0; z-index: 2; margin: -4px 0 10px; padding: 7px 12px; border-radius: 8px;
+             background: #fff7e6; border: 1px solid #f1d29a; color: #7a5a1a; font-size: 12.5px; }
+  #working.on { display: block; }
+  #working::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--amber);
+                     margin-right: 8px; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .2; } }
+  footer { background: #0f1b2d; color: #fff; padding: 12px 24px; min-height: 58px; font-size: 17px; line-height: 1.4; display: flex; align-items: center; }
+  footer:empty { display: none; }
+  #card { position: fixed; inset: 0; background: rgba(15,27,45,.55); display: none; align-items: center; justify-content: center; z-index: 10; }
+  #card.on { display: flex; }
+  #card > div { background: #fff; width: min(1080px, 86vw); max-height: 78vh; overflow: auto; border-radius: 14px; padding: 26px 32px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  #card h2 { font-size: 22px; margin-bottom: 4px; }
+  #card .sub { color: var(--muted); margin-bottom: 14px; }
+  #card ul { margin: 0 0 12px; padding-left: 20px; font-size: 16px; }
+  #card li { margin: 6px 0; }
+  #card pre { font-size: 13px; max-height: none; }
+  .empty { color: var(--muted); font-size: 13px; padding: 20px 0; }
+</style>
+</head>
+<body data-part="A">
+<header>
+  <h1>The Wandering Kettle · Knowledge Assistant<small>AI Engineering Assignment 03 — MCP • RAG • ReAct</small></h1>
+  <div class="chips">
+    <span class="chip">LLM <b id="model">qwen3:1.7b</b> (Ollama)</span>
+    <span class="chip">Embeddings <b>multilingual-e5-small</b> · 384-d</span>
+    <span class="chip">Vector DB <b>ChromaDB</b> · 7 files / 35 sections</span>
+    <span class="chip">MCP server <b>rag-search-server</b> · 3 tools</span>
+  </div>
+  <div id="mode" class="live">● LIVE</div>
+</header>
+
+<nav>
+  <button data-p="A" class="on"><b>A</b>Vector search</button>
+  <button data-p="B"><b>B</b>MCP protocol</button>
+  <button data-p="C"><b>C</b>LLM + RAG</button>
+  <button data-p="D"><b>D</b>ReAct agent</button>
+  <button data-p="T"><b>✓</b>Agent tests</button>
+</nav>
+
+<main>
+  <section id="chat">
+    <div id="msgs"><div class="msg bot"><span class="tag">assistant</span>Ask about the café: menu, prices, hours, allergies, the FAQ or staff rules. Pick a part (A–D) above to see that layer of the system.</div></div>
+    <form id="ask">
+      <input type="text" id="q" placeholder="Ask a question…" autocomplete="off">
+      <label><input type="checkbox" id="safe"> safeguarded prompt</label>
+      <button>Ask</button>
+    </form>
+  </section>
+
+  <section id="panel">
+    <div id="working"></div>
+
+    <div class="pane" id="pA">
+      <h2>Part A — Retrieval: how a question finds text in ChromaDB</h2>
+      <div class="flow">
+        <div><b>1 Load</b> 7 .txt files</div><i>→</i>
+        <div><b>2 Embed</b> e5-small → 384 numbers</div><i>→</i>
+        <div><b>3 Store</b> ChromaDB collection</div><i>→</i>
+        <div><b>4 Search</b> "query: …" → cosine distance, top-K = 3</div>
+      </div>
+      <div class="cols">
+        <div class="box"><h3>Baseline: whole files <small id="cntWhole"></small></h3><div id="aWhole" class="empty">—</div></div>
+        <div class="box"><h3>Improved: section chunks <small id="cntChunks"></small></h3><div id="aChunks" class="empty">—</div></div>
+        <div class="box"><h3>Keyword matching <small>(no embeddings)</small></h3><div id="aKw" class="empty">—</div></div>
+      </div>
+    </div>
+
+    <div class="pane" id="pB">
+      <h2>Part B — MCP over stdio: raw JSON-RPC 2.0, one line per message</h2>
+      <div class="lanes"><div>→ MCP client (this dashboard)</div><div>MCP server: rag-search-server ←</div></div>
+      <div class="wire" id="bWire"><div class="empty">—</div></div>
+    </div>
+
+    <div class="pane" id="pC">
+      <h2>Part C — One-shot RAG: question → LLM tool decision → MCP tools/call → context → answer</h2>
+      <div class="steps" id="cSteps"></div>
+      <div class="box" style="margin-bottom:12px"><h3>MCP request made by the client</h3><div id="cWire" class="empty">—</div></div>
+      <div class="box" style="margin-bottom:12px"><h3>Retrieved context (what the LLM is allowed to use)</h3><div id="cCtx" class="empty">—</div></div>
+      <div class="box"><h3>Answer</h3><div id="cAns" class="empty">—</div></div>
+    </div>
+
+    <div class="pane" id="pD">
+      <h2>Part D — ReAct loop: Reason → Act (app runs the MCP tool) → Observe → repeat</h2>
+      <div class="meter">
+        <div>Iteration <b id="dIter">0</b> / 8 max</div>
+        <div>History sent to LLM: <b id="dMsgs">0</b> messages · <b id="dChars">0</b> chars</div>
+        <div>Tool calls run: <b id="dCalls">0</b></div>
+      </div>
+      <div id="dTrace"><div class="empty">—</div></div>
+      <div class="box final" id="dFinal" style="display:none"><h3>Final answer</h3><div id="dAns" class="answer"></div></div>
+    </div>
+
+    <div class="pane" id="pT">
+      <h2>Agent safeguards, tested without an LLM (scripted fake LLM + fake MCP session)</h2>
+      <div class="term" id="tOut">—</div>
+    </div>
+  </section>
+</main>
+
+<footer id="caption"></footer>
+<div id="card"><div id="cardBody"></div></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const sleep = (s) => new Promise((r) => setTimeout(r, s * 1000));
+const STEP_NAMES = ["User question", "LLM decision", "MCP tools/call", "Retrieved context", "LLM answer"];
+let part = "A", iterBox = null, lastKind = null, calls = 0;
+
+function setPart(p) {
+  part = p;
+  document.body.dataset.part = p;
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.p === p));
+}
+document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => setPart(b.dataset.p)));
+
+function bubble(who, text, tag) {
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  d.innerHTML = (tag ? `<span class="tag">${esc(tag)}</span>` : "") + esc(text);
+  $("#msgs").append(d);
+  $("#msgs").scrollTop = 1e9;
+}
+function scrollPanel() { $("#panel").scrollTop = 1e9; }
+
+function reset(p) {
+  if (p === "A") ["#aWhole", "#aChunks", "#aKw"].forEach((s) => ($(s).innerHTML = '<div class="empty">searching…</div>'));
+  if (p === "B") $("#bWire").innerHTML = "";
+  if (p === "C") {
+    $("#cSteps").innerHTML = STEP_NAMES.map((n, i) => `<div class="step" id="s${i + 1}"><b>${i + 1}. ${n}</b><span>—</span></div>`).join("");
+    ["#cWire", "#cCtx", "#cAns"].forEach((s) => ($(s).innerHTML = '<div class="empty">—</div>'));
+  }
+  if (p === "D") {
+    $("#dTrace").innerHTML = ""; $("#dFinal").style.display = "none";
+    $("#dIter").textContent = 0; $("#dMsgs").textContent = 0; $("#dChars").textContent = 0; $("#dCalls").textContent = 0;
+    iterBox = null; calls = 0;
+  }
+  if (p === "T") $("#tOut").innerHTML = "";
+}
+
+// Shorten long strings inside JSON so the protocol stays readable.
+function compact(obj, max = 170) {
+  if (typeof obj === "string") return obj.length > max ? obj.slice(0, max) + ` …(+${obj.length - max} chars)` : obj;
+  if (Array.isArray(obj)) return obj.map((x) => compact(x, max));
+  if (obj && typeof obj === "object") return Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, compact(v, max)]));
+  return obj;
+}
+function wireLabel(m, note) {
+  if (m.method && m.id === undefined && /SDK/.test(note || "")) return m.method + "  (the SDK adds the id when it sends it)";
+  if (m.method) return m.method + (m.id !== undefined ? `  (id ${m.id})` : "  (notification, no id)");
+  return `response  (id ${m.id})`;
+}
+
+function hitsHtml(hits) {
+  return hits.map((h, i) => {
+    const pct = Math.max(4, Math.min(100, ((0.3 - h.distance) / 0.2) * 100));
+    return `<div class="hit"><div class="row"><span class="id">${i + 1}. ${esc(h.id)}</span><span>distance <b>${h.distance.toFixed(3)}</b></span></div>
+      <div class="bar"><span style="width:${pct}%"></span></div><p>${esc(h.text)}</p>
+      <div class="row" style="color:var(--muted);font-size:11px"><span>${h.chars} chars sent to the LLM</span></div></div>`;
+  }).join("");
+}
+
+function traceLine(line) {
+  const m = line.match(/^(REASONING|NOTE|ACTION|OBSERVATION|DECISION)\s*:\s?(.*)$/);
+  if (line.startsWith("--- Iteration")) {
+    const n = line.match(/\d+/)[0];
+    $("#dIter").textContent = n;
+    iterBox = document.createElement("div");
+    iterBox.className = "iter";
+    iterBox.innerHTML = `<h4>Iteration ${n}</h4>`;
+    $("#dTrace").append(iterBox);
+    lastKind = null;
+  } else if (m && iterBox) {
+    const kind = { REASONING: "reason", NOTE: "note", ACTION: "act", OBSERVATION: "obs", DECISION: "dec" }[m[1]];
+    const label = { reason: "Reason", note: "App note", act: "Act", obs: "Observe", dec: "Decision" }[kind];
+    if (kind === "act") $("#dCalls").textContent = ++calls;
+    iterBox.insertAdjacentHTML("beforeend", `<div class="ln ${kind}"><b>${label}</b><span>${esc(m[2])}</span></div>`);
+    lastKind = kind;
+  } else if (/^\s{5,}\S/.test(line) && iterBox && lastKind) {
+    const spans = iterBox.querySelectorAll(".ln span");
+    spans[spans.length - 1].textContent += "\n" + line.trim();
+  } else if (line.trim() && iterBox) {
+    iterBox.insertAdjacentHTML("beforeend", `<div class="ln dec"><b>Decision</b><span>${esc(line.trim())}</span></div>`);
+  }
+  scrollPanel();
+}
+
+function handle(ev) {
+  switch (ev.type) {
+    case "meta":
+      setPart(ev.part); reset(ev.part);
+      $("#model").textContent = ev.model;
+      bubble("user", ev.q || "(run the tests)", "Part " + ev.part + (ev.safe ? " · safeguarded prompt" : ""));
+      break;
+    case "search": {
+      const box = ev.method === "whole" ? "#aWhole" : "#aChunks";
+      $(box).innerHTML = hitsHtml(ev.hits); $(box).classList.remove("empty");
+      $(ev.method === "whole" ? "#cntWhole" : "#cntChunks").textContent = `(${ev.count} items, top-3)`;
+      if (ev.method === "chunks") bubble("bot", `Best section: ${ev.hits[0].id}  (distance ${ev.hits[0].distance.toFixed(3)})\n\n${ev.hits[0].text.slice(0, 260)}…`, "vector search");
+      break;
+    }
+    case "keyword":
+      $("#aKw").innerHTML = `<div class="hit"><div class="row"><span class="id">${esc(ev.id)}</span></div>
+        <p style="-webkit-line-clamp:unset">shared words: <b>${esc(ev.matched.join(", ") || "none")}</b></p></div>`;
+      break;
+    case "status":
+      if (part === "B") $("#bWire").insertAdjacentHTML("beforeend", `<div class="status">${esc(ev.text)}</div>`);
+      if (part === "D") $("#dTrace").insertAdjacentHTML("beforeend", `<div class="status" style="display:inline-block;margin-bottom:8px">${esc(ev.text)}</div>`);
+      break;
+    case "wire": {
+      const html = `<div class="w ${ev.dir}"><div class="head">${ev.dir === "send" ? "→ sent" : "← received"}: ${esc(wireLabel(ev.msg, ev.note))}</div>
+        <div class="note">${esc(ev.note)}</div><pre>${esc(JSON.stringify(compact(ev.msg), null, 2))}</pre></div>`;
+      if (part === "B") { $("#bWire").insertAdjacentHTML("beforeend", html); scrollPanel(); }
+      if (part === "C") $("#cWire").innerHTML = html;
+      if (part === "B" && ev.dir === "recv" && ev.msg.id === 3) {
+        const t = ev.msg.result?.content?.[0]?.text || "";
+        bubble("bot", `tools/call returned ${t.length} characters:\n\n${t.slice(0, 300)}…`, "MCP result");
+      }
+      break;
+    }
+    case "stage": {
+      const s = $("#s" + ev.n);
+      s.classList.add("on");
+      s.querySelector("span").textContent = ev.n === 4 ? (ev.text.match(/source: [^\n(]+/g) || []).length + " sections retrieved" : ev.text;
+      if (ev.n === 4) {
+        const srcs = (ev.text.match(/source: [^\n(]+/g) || []).map((x) => `<span class="src">${esc(x.replace("source: ", ""))}</span>`).join("");
+        $("#cCtx").innerHTML = srcs + `<pre style="margin-top:6px;max-height:190px">${esc(ev.text)}</pre>`;
+      }
+      if (ev.n === 5) $("#cAns").innerHTML = `<div class="answer">${esc(ev.text)}</div>`;
+      break;
+    }
+    case "history":
+      $("#dMsgs").textContent = ev.messages; $("#dChars").textContent = ev.chars.toLocaleString();
+      break;
+    case "trace": traceLine(ev.line); break;
+    case "answer":
+      if (part === "D") {
+        $("#dFinal").style.display = "block";
+        $("#dAns").innerHTML = esc(ev.text).replace(/CONFIRMED:?/g, '<b class="ok">CONFIRMED:</b>').replace(/NOT FOUND:?/g, '<b class="miss">NOT FOUND:</b>');
+        scrollPanel();
+      }
+      if (part === "C" && !$("#s3").classList.contains("on")) $("#cAns").innerHTML = `<div class="answer">${esc(ev.text)}</div>`;
+      bubble("bot", ev.text, part === "D" ? "ReAct agent · final answer" : "LLM answer");
+      break;
+    case "test": {
+      const cls = /PASSED|passed/.test(ev.line) ? "pass" : /FAILED|failed/.test(ev.line) ? "fail" : "";
+      $("#tOut").insertAdjacentHTML("beforeend", `<div class="${cls}">${esc(ev.line.replace(/^tests\/test_react_agent.py::/, ""))}</div>`);
+      if (/passed|failed/.test(ev.line) && !ev.line.includes("::")) bubble("bot", ev.line.replace(/=/g, "").trim(), "pytest");
+      break;
+    }
+    case "error": bubble("bot", "Error: " + ev.text, "error"); break;
+  }
+}
+
+// ---- Live: run the real system -------------------------------------------
+function live(p, q, safe = false) {
+  setMode(null);
+  return new Promise((done) => {
+    const es = new EventSource(`/api/run?part=${p}&q=${encodeURIComponent(q)}&safe=${safe ? 1 : 0}`);
+    const t0 = Date.now();
+    const timer = setInterval(() => working(`running… ${((Date.now() - t0) / 1000).toFixed(0)} s (the LLM runs on CPU)`), 500);
+    es.onmessage = (m) => {
+      const ev = JSON.parse(m.data);
+      handle(ev);
+      if (ev.type === "done") { es.close(); clearInterval(timer); working(null); done(); }
+    };
+    es.onerror = () => { es.close(); clearInterval(timer); working(null); done(); };
+  });
+}
+$("#ask").onsubmit = (e) => {
+  e.preventDefault();
+  const q = $("#q").value.trim();
+  if (!q && part !== "T") return;
+  $("#q").value = "";
+  live(part, q, $("#safe").checked);
+};
+
+// ---- Replay: play back a recorded live run at a readable speed -------------
+function setMode(meta) {
+  const m = $("#mode");
+  if (!meta) { m.className = "live"; m.textContent = "● LIVE"; return; }
+  m.className = "replay";
+  m.textContent = `⟲ REPLAY of live run · ${meta.when} · real time ${meta.real}s`;
+}
+function working(text) { $("#working").classList.toggle("on", !!text); if (text) $("#working").textContent = text; }
+
+async function typeQuestion(q, secs) {
+  $("#q").value = "";
+  for (const ch of q) { $("#q").value += ch; await sleep(secs / Math.max(q.length, 1)); }
+  await sleep(0.3);
+  $("#q").value = "";
+}
+
+async function replay(name, { duration = 20, typing = 2 } = {}) {
+  const text = await (await fetch(`/recordings/${name}.jsonl`)).text();
+  const evs = text.trim().split("\n").map((l) => JSON.parse(l));
+  const meta = evs[0];
+  setMode({ when: meta.when, real: evs[evs.length - 1].t.toFixed(1) });
+  setPart(meta.part);
+  if (typing && meta.q) await typeQuestion(meta.q, typing);
+  const gaps = evs.map((e, i) => (i ? Math.max(0, e.t - evs[i - 1].t) : 0));
+  const w = gaps.map((g) => Math.sqrt(Math.min(g, 8)) + 0.12); // long waits capped so replays keep pace
+  const total = w.reduce((a, b) => a + b, 0);
+  const budget = Math.max(1, duration - typing - 0.3);
+  for (let i = 0; i < evs.length; i++) {
+    const delay = (budget * w[i]) / total;
+    if (gaps[i] > 2) working(`working… this step took ${gaps[i].toFixed(1)} s in the real run (LLM / MCP server) — shortened in replay`);
+    await sleep(delay);
+    working(null);
+    handle(evs[i]);
+  }
+}
+
+// ---- Presentation helpers used by the video driver ------------------------
+function caption(text) { $("#caption").textContent = text || ""; }
+function card(c) {
+  if (!c) { $("#card").classList.remove("on"); return; }
+  $("#cardBody").innerHTML = `<h2>${esc(c.title)}</h2>${c.sub ? `<div class="sub">${esc(c.sub)}</div>` : ""}
+    ${c.bullets ? `<ul>${c.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>` : ""}
+    ${c.code ? `<pre>${esc(c.code)}</pre>` : ""}`;
+  $("#card").classList.add("on");
+}
+function clearChat() { $("#msgs").innerHTML = ""; }
+function badge(text) { const m = $("#mode"); m.className = "replay"; m.textContent = text; }
+window.demo = { setPart, replay, live, caption, card, clearChat, reset, badge };
+</script>
+</body>
+</html>

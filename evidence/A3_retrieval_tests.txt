@@ -1,0 +1,175 @@
+Bytecode compiled 14804 files in 909ms
+  read: allergens.txt (1618 chars)
+  read: faq.txt (1642 chars)
+  read: hours_access.txt (1277 chars)
+  read: menu_drinks.txt (1397 chars)
+  read: menu_food.txt (1199 chars)
+  read: staff_handbook.txt (1693 chars)
+  read: story.txt (1545 chars)
+
+baseline: 7 documents | improved: 35 section chunks
+
+==============================================================================
+Q1: What time do you close on Friday?
+    expected: hours_access.txt / WHEN WE ARE OPEN
+  baseline (whole files):
+    [1] 0.199  hours_access.txt
+    [2] 0.208  staff_handbook.txt
+    [3] 0.213  menu_food.txt
+    -> top-1 relevant: True  (top-1 alone hands the LLM 1286 chars)
+  improved (section chunks):
+    [1] 0.163  hours_access.txt#WHEN WE ARE OPEN
+         "The Wandering Kettle - Hours and Directions WHEN WE ARE OPEN Monday: 8:00 to 18:00 Tuesday: 8:00 to 18:00 Wedn..."
+    [2] 0.170  faq.txt#CAN I STAY AND WORK?
+    [3] 0.180  staff_handbook.txt#SHIFTS
+    -> top-1 is the exact section: True  (top-1 is 485 chars)
+
+==============================================================================
+Q2: Can I bring my dog?
+    expected: faq.txt / ANIMALS
+  baseline (whole files):
+    [1] 0.217  faq.txt
+    [2] 0.235  allergens.txt
+    [3] 0.243  menu_drinks.txt
+    -> top-1 relevant: True  (top-1 alone hands the LLM 1651 chars)
+  improved (section chunks):
+    [1] 0.171  faq.txt#ANIMALS
+         "The Wandering Kettle - Questions We Get Asked ANIMALS Dogs are welcome on the small terrace at the top of the ..."
+    [2] 0.197  faq.txt#CHILDREN
+    [3] 0.200  faq.txt#CAN I STAY AND WORK?
+    -> top-1 is the exact section: True  (top-1 is 242 chars)
+
+==============================================================================
+Q3: Is the banana bread dairy free?
+    expected: allergens.txt / WITHOUT MILK
+  baseline (whole files):
+    [1] 0.182  allergens.txt
+    [2] 0.194  menu_food.txt
+    [3] 0.224  menu_drinks.txt
+    -> top-1 relevant: True  (top-1 alone hands the LLM 1627 chars)
+  improved (section chunks):
+    [1] 0.145  allergens.txt#WITHOUT MILK
+         "The Wandering Kettle - Ingredients and Dietary Notes WITHOUT MILK Oat milk and soy milk are both available at ..."
+    [2] 0.176  allergens.txt#WITHOUT WHEAT
+    [3] 0.181  menu_food.txt#PASTRY CASE
+    -> top-1 is the exact section: True  (top-1 is 437 chars)
+
+==============================================================================
+Q4: How much is a flat white?
+    expected: menu_drinks.txt / ESPRESSO BAR
+  baseline (whole files):
+    [1] 0.218  menu_drinks.txt
+    [2] 0.226  faq.txt
+    [3] 0.230  menu_food.txt
+    -> top-1 relevant: True  (top-1 alone hands the LLM 1406 chars)
+  improved (section chunks):
+    [1] 0.190  menu_drinks.txt#ESPRESSO BAR
+         "The Wandering Kettle - Drink Menu ESPRESSO BAR Espresso - $2.80 Americano - $3.20 Flat White - $4.00 Cafe Latt..."
+    [2] 0.209  staff_handbook.txt#OPENING
+    [3] 0.220  menu_food.txt#PASTRY CASE
+    -> top-1 is the exact section: True  (top-1 is 503 chars)
+
+==============================================================================
+Q5: Where can I park my car?
+    expected: hours_access.txt / PARKING AND BICYCLES
+  baseline (whole files):
+    [1] 0.202  hours_access.txt
+    [2] 0.233  faq.txt
+    [3] 0.239  menu_food.txt
+    -> top-1 relevant: True  (top-1 alone hands the LLM 1286 chars)
+  improved (section chunks):
+    [1] 0.172  hours_access.txt#PARKING AND BICYCLES
+         "The Wandering Kettle - Hours and Directions PARKING AND BICYCLES We have no car park. The coin lot behind the ..."
+    [2] 0.220  faq.txt#PAYMENT
+    [3] 0.220  faq.txt#CAN I STAY AND WORK?
+    -> top-1 is the exact section: True  (top-1 is 366 chars)
+
+==============================================================================
+Q6: Who started the cafe and why?
+    expected: story.txt / THE OWNER
+  baseline (whole files):
+    [1] 0.210  story.txt
+    [2] 0.222  menu_drinks.txt
+    [3] 0.235  staff_handbook.txt
+    -> top-1 relevant: True  (top-1 alone hands the LLM 1554 chars)
+  improved (section chunks):
+    [1] 0.180  story.txt#THE OWNER
+         "The Wandering Kettle - How This Place Started THE OWNER Mira Halloran opened the room above the bicycle shop i..."
+    [2] 0.207  story.txt#THE NEIGHBOURHOOD
+    [3] 0.219  story.txt#THE NAME
+    -> top-1 is the exact section: True  (top-1 is 490 chars)
+
+==============================================================================
+Q7: What should staff do when closing up?
+    expected: staff_handbook.txt / CLOSING
+  baseline (whole files):
+    [1] 0.192  staff_handbook.txt
+    [2] 0.220  hours_access.txt
+    [3] 0.220  menu_drinks.txt
+    -> top-1 relevant: True  (top-1 alone hands the LLM 1702 chars)
+  improved (section chunks):
+    [1] 0.158  staff_handbook.txt#CLOSING
+         "The Wandering Kettle - Notes for Staff CLOSING Last order is fifteen minutes before the posted closing time. A..."
+    [2] 0.184  staff_handbook.txt#WHAT TO WEAR
+    [3] 0.189  staff_handbook.txt#SHIFTS
+    -> top-1 is the exact section: True  (top-1 is 449 chars)
+
+==============================================================================
+Q8: Is there anything vegan to eat?
+    expected: allergens.txt / WITHOUT ANIMAL PRODUCTS
+  baseline (whole files):
+    [1] 0.180  allergens.txt
+    [2] 0.186  menu_food.txt
+    [3] 0.205  menu_drinks.txt
+    -> top-1 relevant: True  (top-1 alone hands the LLM 1627 chars)
+  improved (section chunks):
+    [1] 0.153  allergens.txt#WITHOUT ANIMAL PRODUCTS
+         "The Wandering Kettle - Ingredients and Dietary Notes WITHOUT ANIMAL PRODUCTS Fully plant based at the moment: ..."
+    [2] 0.160  allergens.txt#WITHOUT MILK
+    [3] 0.171  allergens.txt#WITHOUT WHEAT
+    -> top-1 is the exact section: True  (top-1 is 293 chars)
+
+==============================================================================
+COMPARISON (top-3 results per question)
+==============================================================================
+  baseline: right file at rank 1          8/8
+  improved: right file at rank 1          8/8
+  improved: exact right section at rank 1 8/8
+  avg context handed on (top-3), baseline: 4353 chars
+  avg context handed on (top-3), improved: 1105 chars
+
+==============================================================================
+SEMANTIC vs KEYWORD: I want something warm to drink because it is freezing outside   (right answer: menu_drinks.txt)
+==============================================================================
+  keyword match : allergens.txt#WITHOUT MILK   (shared words: ['because', 'drink'])
+  semantic top-3:
+    [1] 0.165  menu_drinks.txt#TEA AND OTHER THINGS
+         "The Wandering Kettle - Drink Menu TEA AND OTHER THINGS Assam with steamed milk - $3.60 Genmaicha - $3.40 Chamomile with ..."
+    [2] 0.177  menu_drinks.txt#ESPRESSO BAR
+         "The Wandering Kettle - Drink Menu ESPRESSO BAR Espresso - $2.80 Americano - $3.20 Flat White - $4.00 Cafe Latte - $4.20 ..."
+    [3] 0.183  menu_drinks.txt#BREWED COFFEE
+         "The Wandering Kettle - Drink Menu BREWED COFFEE Pour-over, single origin, rotates weekly - $4.40 Cold brew, steeped eigh..."
+
+==============================================================================
+SEMANTIC vs KEYWORD: Can I bring my pet?   (right answer: faq.txt#ANIMALS)
+==============================================================================
+  keyword match : faq.txt#TAKEAWAY   (shared words: ['bring'])
+  semantic top-3:
+    [1] 0.176  faq.txt#ANIMALS
+         "The Wandering Kettle - Questions We Get Asked ANIMALS Dogs are welcome on the small terrace at the top of the stairs, bu..."
+    [2] 0.191  faq.txt#CHILDREN
+         "The Wandering Kettle - Questions We Get Asked CHILDREN Very welcome. We have two high chairs and a box of wooden blocks ..."
+    [3] 0.191  faq.txt#CAN I STAY AND WORK?
+         "The Wandering Kettle - Questions We Get Asked CAN I STAY AND WORK? Yes, on most days. We ask for one order every ninety ..."
+
+==============================================================================
+SEMANTIC vs KEYWORD: Where can I charge my laptop?   (right answer: faq.txt#POWER OUTLETS)
+==============================================================================
+  keyword match : allergens.txt#WITHOUT MILK   (shared words: ['charge'])
+  semantic top-3:
+    [1] 0.199  hours_access.txt#PARKING AND BICYCLES
+         "The Wandering Kettle - Hours and Directions PARKING AND BICYCLES We have no car park. The coin lot behind the post offic..."
+    [2] 0.199  faq.txt#IS THERE WIRELESS INTERNET?
+         "The Wandering Kettle - Questions We Get Asked IS THERE WIRELESS INTERNET? Yes. The network is called kettle-guest and th..."
+    [3] 0.202  faq.txt#PAYMENT
+         "The Wandering Kettle - Questions We Get Asked PAYMENT Cash, all the usual contactless cards, and the two common QR payme..."

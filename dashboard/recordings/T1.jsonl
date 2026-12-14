@@ -1,0 +1,12 @@
+{"t": 0.0, "type": "meta", "part": "T", "q": "", "safe": false, "model": "qwen3:1.7b", "when": "2026-12-14 18:11:09"}
+{"t": 47.11, "type": "test", "line": "tests/test_react_agent.py::test_multiple_tool_calls_then_answer PASSED   [ 11%]"}
+{"t": 47.12, "type": "test", "line": "tests/test_react_agent.py::test_invalid_tool_name_is_reported_not_executed PASSED [ 22%]"}
+{"t": 47.13, "type": "test", "line": "tests/test_react_agent.py::test_max_steps_gives_safe_stop PASSED         [ 33%]"}
+{"t": 47.14, "type": "test", "line": "tests/test_react_agent.py::test_repeated_call_is_not_run_twice PASSED    [ 44%]"}
+{"t": 47.15, "type": "test", "line": "tests/test_react_agent.py::test_answer_without_evidence_is_sent_back_once PASSED [ 55%]"}
+{"t": 47.16, "type": "test", "line": "tests/test_react_agent.py::test_only_one_action_per_iteration PASSED     [ 66%]"}
+{"t": 47.17, "type": "test", "line": "tests/test_react_agent.py::test_stopping_with_deferred_calls_is_sent_back PASSED [ 77%]"}
+{"t": 47.18, "type": "test", "line": "tests/test_react_agent.py::test_validate_call_handles_malformed_arguments PASSED [ 88%]"}
+{"t": 48.37, "type": "test", "line": "tests/test_react_agent.py::test_split_into_sections PASSED               [100%]"}
+{"t": 48.37, "type": "test", "line": "========================= 9 passed, 1 warning in 8.18s ========================="}
+{"t": 51.3, "type": "done", "seconds": 51.3}
